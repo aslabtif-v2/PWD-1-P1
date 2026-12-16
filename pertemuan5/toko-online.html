@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toko Online Sederhana</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Segoe UI", Tahoma, sans-serif; background: #f3f5f9; color: #1f2937; line-height: 1.5; }
+header { background: #1e3a5f; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+header h1 { font-size: 1.4rem; }
+#btnToggleKeranjang { background: #f59e0b; color: #1f2937; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px 16px; display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+.toolbar { margin-bottom: 16px; }
+#cari { width: 100%; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1rem; }
+#daftarProduk { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+.produk { background: #fff; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #e2e8f0; }
+.produk h3 { font-size: 1.05rem; }
+.produk .harga { font-weight: 700; color: #1e3a5f; }
+.produk .stok { font-size: .85rem; color: #64748b; }
+.produk button { margin-top: auto; background: #1e3a5f; color: #fff; border: none; padding: 10px; border-radius: 6px; cursor: pointer; font-size: .9rem; }
+.produk button:hover { background: #2c5282; }
+#panelKeranjang { background: #fff; border-radius: 8px; padding: 16px; border: 1px solid #e2e8f0; position: sticky; top: 16px; }
+#panelKeranjang h2 { margin-bottom: 12px; font-size: 1.15rem; }
+#listKeranjang { list-style: none; max-height: 320px; overflow-y: auto; }
+#listKeranjang li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: .92rem; }
+#listKeranjang .hapus { background: #dc2626; color: #fff; border: none; border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+.ringkas { margin: 12px 0; font-weight: 600; display: flex; flex-direction: column; gap: 4px; }
+.aksi { display: flex; gap: 8px; flex-wrap: wrap; }
+.aksi button { flex: 1; padding: 10px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+#btnCheckout { background: #16a34a; color: #fff; }
+#btnKosongkan { background: #e2e8f0; color: #1f2937; }
+#ringkasanPesanan { margin-top: 16px; padding: 12px; background: #ecfdf5; border: 1px solid #86efac; border-radius: 6px; display: none; font-size: .92rem; }
+#ringkasanPesanan ul { margin: 6px 0 6px 18px; }
+@media (max-width: 800px) {
+  .container { grid-template-columns: 1fr; }
+  #panelKeranjang { position: static; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Toko Online</h1>
+  <button id="btnToggleKeranjang">Buka/Tutup Keranjang</button>
+</header>
+
+<div class="container">
+  <main>
+    <div class="toolbar">
+      <input type="text" id="cari" placeholder="Cari produk...">
+    </div>
+    <div id="daftarProduk"></div>
+  </main>
+
+  <aside id="panelKeranjang">
+    <h2>Keranjang Belanja</h2>
+    <ul id="listKeranjang"></ul>
+    <div class="ringkas">
+      <span>Jumlah item: <span id="jumlahItem">0</span></span>
+      <span>Total harga: <span id="totalHarga">Rp 0</span></span>
+    </div>
+    <div class="aksi">
+      <button id="btnCheckout">Checkout</button>
+      <button id="btnKosongkan">Kosongkan Keranjang</button>
+    </div>
+    <div id="ringkasanPesanan"></div>
+  </aside>
+</div>
+
+<script>
+var produk = [
+  { id: 1, nama: "Laptop Gaming", harga: 12500000, stok: 5 },
+  { id: 2, nama: "Mouse Wireless", harga: 150000, stok: 20 },
+  { id: 3, nama: "Keyboard Mekanik", harga: 750000, stok: 10 },
+  { id: 4, nama: "Headset Bluetooth", harga: 450000, stok: 8 },
+  { id: 5, nama: "Monitor 24 Inci", harga: 1800000, stok: 3 },
+  { id: 6, nama: "Webcam HD", harga: 350000, stok: 12 }
+];
+
+var keranjang = [];
+
+function formatRupiah(angka) {
+  return "Rp " + angka.toLocaleString("id-ID");
+}
+
+function tampilkanProduk() {
+  var wadah = document.getElementById("daftarProduk");
+  for (var i = 0; i < produk.length; i++) {
+    var p = produk[i];
+
+    var kartu = document.createElement("div");
+    kartu.className = "produk";
+    kartu.setAttribute("data-id", p.id);
+
+    var judul = document.createElement("h3");
+    judul.appendChild(document.createTextNode(p.nama));
+
+    var harga = document.createElement("div");
+    harga.className = "harga";
+    harga.appendChild(document.createTextNode(formatRupiah(p.harga)));
+
+    var stok = document.createElement("div");
+    stok.className = "stok";
+    stok.appendChild(document.createTextNode("Stok: " + p.stok));
+
+    var tombol = document.createElement("button");
+    tombol.className = "tambah";
+    tombol.setAttribute("data-id", p.id);
+    tombol.appendChild(document.createTextNode("Tambah ke Keranjang"));
+
+    kartu.appendChild(judul);
+    kartu.appendChild(harga);
+    kartu.appendChild(stok);
+    kartu.appendChild(tombol);
+    wadah.appendChild(kartu);
+  }
+}
+
+function cariProduk(id) {
+  for (var i = 0; i < produk.length; i++) {
+    if (produk[i].id === id) return produk[i];
+  }
+  return null;
+}
+
+function perbaruiRingkasan() {
+  var jumlah = 0;
+  var total = 0;
+  for (var i = 0; i < keranjang.length; i++) {
+    jumlah += keranjang[i].qty;
+    total += keranjang[i].harga * keranjang[i].qty;
+  }
+  $("#jumlahItem").text(jumlah);
+  $("#totalHarga").text(formatRupiah(total));
+}
+
+function perbaruiStokTampil(p) {
+  $('.produk[data-id="' + p.id + '"] .stok').text("Stok: " + p.stok);
+}
+
+$(document).ready(function () {
+  tampilkanProduk();
+
+  $("#daftarProduk").on("click", ".tambah", function () {
+    var id = parseInt($(this).attr("data-id"), 10);
+    var p = cariProduk(id);
+
+    if (p.stok <= 0) {
+      alert("Stok produk \"" + p.nama + "\" sudah habis!");
+      return;
+    }
+
+    p.stok--;
+    perbaruiStokTampil(p);
+
+    var ada = null;
+    for (var i = 0; i < keranjang.length; i++) {
+      if (keranjang[i].id === id) ada = keranjang[i];
+    }
+
+    if (ada) {
+      ada.qty++;
+      var baris = $('#listKeranjang li[data-id="' + id + '"]');
+      baris.find(".qty").text(ada.qty);
+      baris.find(".sub").text(formatRupiah(ada.harga * ada.qty));
+    } else {
+      keranjang.push({ id: p.id, nama: p.nama, harga: p.harga, qty: 1 });
+      var item = $(
+        '<li data-id="' + p.id + '">' +
+          '<span>' + p.nama + ' x<span class="qty">1</span></span>' +
+          '<span class="sub">' + formatRupiah(p.harga) + '</span>' +
+          '<button class="hapus">Hapus</button>' +
+        '</li>'
+      ).hide();
+      $("#listKeranjang").append(item);
+      item.fadeIn(400);
+    }
+
+    perbaruiRingkasan();
+  });
+
+  $("#listKeranjang").on("click", ".hapus", function () {
+    var baris = $(this).closest("li");
+    var id = parseInt(baris.attr("data-id"), 10);
+
+    if (!confirm("Hapus item ini dari keranjang?")) return;
+
+    for (var i = 0; i < keranjang.length; i++) {
+      if (keranjang[i].id === id) {
+        var p = cariProduk(id);
+        p.stok += keranjang[i].qty;
+        perbaruiStokTampil(p);
+        keranjang.splice(i, 1);
+        break;
+      }
+    }
+
+    baris.fadeOut(400, function () {
+      $(this).remove();
+      perbaruiRingkasan();
+    });
+  });
+
+  $("#btnKosongkan").on("click", function () {
+    if (keranjang.length === 0) {
+      alert("Keranjang sudah kosong.");
+      return;
+    }
+    if (!confirm("Kosongkan seluruh isi keranjang?")) return;
+
+    for (var i = 0; i < keranjang.length; i++) {
+      var p = cariProduk(keranjang[i].id);
+      p.stok += keranjang[i].qty;
+      perbaruiStokTampil(p);
+    }
+    keranjang = [];
+    $("#listKeranjang").empty();
+    $("#ringkasanPesanan").hide().empty();
+    perbaruiRingkasan();
+  });
+
+  $("#btnToggleKeranjang").on("click", function () {
+    $("#panelKeranjang").animate({ height: "toggle", opacity: "toggle" }, 400);
+  });
+
+  $("#btnCheckout").on("click", function () {
+    if (keranjang.length === 0) {
+      alert("Keranjang masih kosong.");
+      return;
+    }
+
+    var nama = prompt("Masukkan nama pembeli:");
+    if (nama === null || $.trim(nama) === "") {
+      alert("Nama pembeli wajib diisi.");
+      return;
+    }
+
+    var total = 0;
+    var daftar = $("<ul></ul>");
+    for (var i = 0; i < keranjang.length; i++) {
+      var k = keranjang[i];
+      total += k.harga * k.qty;
+      daftar.append($("<li></li>").text(k.nama + " x" + k.qty + " = " + formatRupiah(k.harga * k.qty)));
+    }
+
+    $("#ringkasanPesanan")
+      .empty()
+      .append($("<strong></strong>").text("Ringkasan Pesanan"))
+      .append($("<p></p>").text("Nama pembeli: " + $.trim(nama)))
+      .append(daftar)
+      .append($("<p></p>").text("Total: " + formatRupiah(total)))
+      .fadeIn(400);
+
+    keranjang = [];
+    $("#listKeranjang").empty();
+    perbaruiRingkasan();
+  });
+
+  $("#cari").on("keyup input", function () {
+    var kata = $(this).val().toLowerCase();
+    $("#daftarProduk .produk").each(function () {
+      var nama = $(this).find("h3").text().toLowerCase();
+      $(this).toggle(nama.indexOf(kata) !== -1);
+    });
+  });
+});
+</script>
+</body>
+</html>
