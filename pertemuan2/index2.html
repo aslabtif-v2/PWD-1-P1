@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Form Mahasiswa</title>
+</head>
+<body>
+<h2>Form Mahasiswa</h2>
+<form>
+  <fieldset>
+    <legend>Data Mahasiswa</legend>
+    <table>
+      <tr>
+        <td>Nama</td>
+        <td>:</td>
+        <td><input type="text" name="nama"></td>
+      </tr>
+      <tr>
+        <td>NPM</td>
+        <td>:</td>
+        <td><input type="text" name="npm"></td>
+      </tr>
+      <tr>
+        <td>Kelas</td>
+        <td>:</td>
+        <td>
+          <select name="kelas">
+            <option>-</option>
+            <option>A</option>
+            <option>B</option>
+            <option>C</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td>Jenis Kelamin</td>
+        <td>:</td>
+        <td>
+          <input type="radio" name="jk" value="Pria">Pria
+          <input type="radio" name="jk" value="Wanita">Wanita
+        </td>
+      </tr>
+    </table>
+  </fieldset>
+  <br>
+  <fieldset>
+    <legend>Tempat Tinggal Mahasiswa</legend>
+    <table>
+      <tr>
+        <td valign="top">Alamat</td>
+        <td valign="top">:</td>
+        <td><textarea name="alamat" rows="6" cols="30"></textarea></td>
+      </tr>
+      <tr>
+        <td>Kecamatan</td>
+        <td>:</td>
+        <td><input type="text" name="kecamatan"></td>
+      </tr>
+      <tr>
+        <td>Kabupaten/Kotamadya</td>
+        <td>:</td>
+        <td><input type="text" name="kabupaten"></td>
+      </tr>
+      <tr>
+        <td>Provinsi</td>
+        <td>:</td>
+        <td><input type="text" name="provinsi"></td>
+      </tr>
+      <tr>
+        <td>Kode Pos</td>
+        <td>:</td>
+        <td><input type="text" name="kodepos"></td>
+      </tr>
+    </table>
+  </fieldset>
+  <br>
+  <fieldset>
+    <legend>Lain-lainnya</legend>
+    <table>
+      <tr>
+        <td valign="top">Bahasa Pemrograman</td>
+        <td valign="top">:</td>
+        <td>
+          <input type="checkbox" name="bahasa" value="C/C++">C / C++
+          <input type="checkbox" name="bahasa" value="Go">Go Lang
+          <input type="checkbox" name="bahasa" value="Python">Python
+          <input type="checkbox" name="bahasa" value="Lainnya">Lainnya
+          <br>
+          <input type="checkbox" name="bahasa" value="PHP">PHP
+          <input type="checkbox" name="bahasa" value="Javascript">Javascript
+          <input type="checkbox" name="bahasa" value="Ruby">Ruby
+        </td>
+      </tr>
+      <tr>
+        <td valign="top">Kegiatan</td>
+        <td valign="top">:</td>
+        <td>
+          <input type="checkbox" name="kegiatan" value="Organisasi Kemahasiswaan">Organisasi Kemahasiswaan
+          <input type="checkbox" name="kegiatan" value="Bidang Olahraga">Bidang Olahraga
+          <input type="checkbox" name="kegiatan" value="Lainnya">Lainnya
+          <br>
+          <input type="checkbox" name="kegiatan" value="Organisasi di Luar Kampus">Organisasi di Luar Kampus
+          <input type="checkbox" name="kegiatan" value="Bidang Seni">Bidang Seni
+        </td>
+      </tr>
+    </table>
+  </fieldset>
+  <br>
+  <input type="reset" value="Reset">
+  <input type="submit" value="Submit">
+</form>
+</body>
+</html>
